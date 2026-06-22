@@ -1,0 +1,41 @@
+# Création de l'event :
+curl -s -X POST http://localhost:8081/api/events -H 'Content-Type: application/json' -d '{"name":"Concert Hans Zimmer","venue":"Zenith","date":"2026-09-10","capacity":1000,"unitPrice":75.0}'
+{"id":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","name":"Concert Hans Zimmer","venue":"Zenith","date":"2026-09-10","capacity":1000,"availableSeats":1000,"unitPrice":75.0}
+
+# #Achat de 2 billets :
+curl -s -X POST http://localhost:8083/api/bookings -H 'Content-Type: application/json' -d '{"customerName":"Alice","eventId":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","quantity":2}'
+{"id":"8d013f19-72e4-4d4a-94b8-0e530e86f1a9","customerName":"Alice","eventId":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","quantity":2,"amount":150.0,"ticketKey":"tickets/8d013f19-72e4-4d4a-94b8-0e530e86f1a9.txt","downloadUrl":"https://utopios-tickets-105906274987.s3.eu-west-3.amazonaws.com/tickets/8d013f19-72e4-4d4a-94b8-0e530e86f1a9.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20260622T142758Z&X-Amz-SignedHeaders=host&X-Amz-Credential=AKIARRKEBQKVRGFPIAHV%2F20260622%2Feu-west-3%2Fs3%2Faws4_request&X-Amz-Expires=3600&X-Amz-Signature=bd17b034f591353330889bb58ad74485a5af4a3ff93806c42eff591f64805913"}
+
+# Vérification du nombre de places
+curl -s http://localhost:8081/api/events/64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6
+{"id":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","name":"Concert Hans Zimmer","venue":"Zenith","date":"2026-09-10","capacity":1000,"availableSeats":998,"unitPrice":75.0}
+
+# Tentative d'achat trop gros
+curl -i -s -X POST http://localhost:8083/api/bookings -H 'Content-Type: application/json' -d '{"customerName":"Jean-Claude","eventId":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","quantity":999}'
+{"timestamp":"2026-06-22T14:31:00.972+00:00","status":409,"error":"Conflict","path":"/api/bookings"}
+
+
+# Déclanchement de la cron :
+kubectl logs -n cloud-exam job/manual-export
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-06-22T14:33:52.082Z  INFO 1 --- [           main] c.cloudexam.report.ReportJobApplication  : Starting ReportJobApplication v1.0.0 using Java 21.0.11 with PID 1 (/app/app.jar started by root in /app)
+2026-06-22T14:33:52.087Z  INFO 1 --- [           main] c.cloudexam.report.ReportJobApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-06-22T14:33:53.013Z  INFO 1 --- [           main] c.cloudexam.report.ReportJobApplication  : Started ReportJobApplication in 2.095 seconds (process running for 3.421)
+2026-06-22T14:33:53.016Z  INFO 1 --- [           main] com.cloudexam.report.ExportRunner        : Demarrage de l'export des reservations. Table=utopios-bookings, Bucket=utopios-reports-105906274987
+2026-06-22T14:33:54.351Z  INFO 1 --- [           main] com.cloudexam.report.ExportRunner        : 1 reservations recuperees.
+2026-06-22T14:33:54.827Z  INFO 1 --- [           main] com.cloudexam.report.ExportRunner        : Export ecrit dans s3://utopios-reports-105906274987/bookings/2026-06-22/bookings-export.json
+
+
+# Tentative d'achat après arrêt :
+curl -s -X POST http://localhost:8083/api/bookings -H 'Content-Type: application/json' -d '{"customerName":"Luc","eventId":"64ed1d1e-7a07-4ec2-b8f5-9aeccf0306d6","quantity":2}'
+
+{"timestamp":"2026-06-22T14:37:50.839+00:00","status":503,"error":"Service Unavailable","path":"/api/bookings"}

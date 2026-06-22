@@ -1,0 +1,17 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: event-service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+aws:
+  region: ${AWS_REGION:eu-west-3}
+  events-table: ${DYNAMODB_TABLE_EVENTS:utopios-events}

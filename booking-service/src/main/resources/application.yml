@@ -1,0 +1,20 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: booking-service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+aws:
+  region: ${AWS_REGION:eu-west-3}
+  bookings-table: ${DYNAMODB_TABLE_BOOKINGS:utopios-bookings}
+services:
+  event-url: ${EVENT_SERVICE_URL:http://event-service:8080}
+  ticket-url: ${TICKET_SERVICE_URL:http://ticket-service:8080}

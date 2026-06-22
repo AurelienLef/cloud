@@ -1,0 +1,7 @@
+spring:
+  main:
+    web-application-type: none
+aws:
+  region: ${AWS_REGION:eu-west-3}
+  bookings-table: ${DYNAMODB_TABLE_BOOKINGS:utopios-bookings}
+  reports-bucket: ${S3_BUCKET_REPORTS:utopios-reports}

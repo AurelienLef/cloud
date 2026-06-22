@@ -1,0 +1,15 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-exam-config
+  namespace: cloud-exam
+data:
+  AWS_REGION: "eu-west-3"
+  DYNAMODB_TABLE_EVENTS: "utopios-events"
+  DYNAMODB_TABLE_BOOKINGS: "utopios-bookings"
+  S3_BUCKET_TICKETS: "utopios-tickets-105906274987"
+  S3_BUCKET_REPORTS: "utopios-reports-105906274987"
+  EVENT_SERVICE_URL: "http://event-service:8080"
+  TICKET_SERVICE_URL: "http://ticket-service:8080"
+  TICKET_URL_TTL_MINUTES: "60"
